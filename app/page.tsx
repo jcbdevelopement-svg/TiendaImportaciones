@@ -110,11 +110,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="partners">
-        <p className="eyebrow">Nuestros aliados</p>
-        <div><strong>✦ MAERSK</strong><strong>MSC</strong><strong>◀ Hapag-Lloyd</strong><strong>DHL</strong><strong>◎ COSCO<br /><small>SHIPPING</small></strong></div>
-      </section>
-
       <section className="cta" id="contacto">
         <span className="headset">♧</span>
         <div><h3>¿Tenés un proyecto en mente?</h3><p>Hablemos y llevemos tu negocio al siguiente nivel.</p></div>
