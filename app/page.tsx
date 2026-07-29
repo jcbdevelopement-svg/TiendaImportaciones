@@ -1,212 +1,193 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { FormEvent, useState } from "react";
 
-const products = [
-  { name: "Auriculares Pulse Pro", category: "Tecnología", price: 84900, old: 109900, badge: "Más vendido", icon: "◉", color: "violet" },
-  { name: "Smartwatch Active S2", category: "Tecnología", price: 124500, old: 149900, badge: "Nuevo", icon: "⌚", color: "blue" },
-  { name: "Lámpara Aura LED", category: "Hogar", price: 48900, old: 63900, badge: "Oferta", icon: "◐", color: "orange" },
-  { name: "Mochila Urban Carry", category: "Accesorios", price: 67900, old: 79900, badge: "Últimas unidades", icon: "▣", color: "green" },
-  { name: "Mini Proyector Beam", category: "Tecnología", price: 189900, old: 229900, badge: "Top", icon: "▰", color: "pink" },
-  { name: "Botella Térmica Flow", category: "Lifestyle", price: 42900, old: 54900, badge: "Nuevo", icon: "♢", color: "cyan" },
+const services = [
+  { icon: "◇", title: "Importación\nde productos", text: "Gestionamos todo el proceso de importación para que recibas tus productos sin preocupaciones." },
+  { icon: "▣", title: "Transporte\ninternacional", text: "Soluciones de transporte marítimo, aéreo y terrestre seguras, eficientes y adaptadas a tus necesidades." },
+  { icon: "▤", title: "Gestión\naduanera", text: "Trámites aduaneros ágiles y cumplimiento normativo para evitar demoras y sobrecostos." },
+  { icon: "⌕", title: "Búsqueda de\nproveedores", text: "Encontramos los mejores proveedores internacionales para tu negocio al mejor precio." },
 ];
 
-const categories = [
-  { name: "Tecnología", icon: "⌁", text: "Lo último para tu día a día" },
-  { name: "Hogar", icon: "⌂", text: "Diseño y funcionalidad" },
-  { name: "Accesorios", icon: "◇", text: "Detalles que hacen la diferencia" },
-  { name: "Lifestyle", icon: "✦", text: "Productos para disfrutar más" },
+const solutions = [
+  { number: "01", title: "Analizamos tu necesidad", text: "Entendemos tu producto, volumen, origen y objetivos comerciales." },
+  { number: "02", title: "Diseñamos la operación", text: "Armamos una estrategia integral de compra, logística y nacionalización." },
+  { number: "03", title: "Gestionamos de punta a punta", text: "Coordinamos proveedores, transporte, documentación y aduana." },
 ];
-
-function money(value: number) {
-  return new Intl.NumberFormat("es-AR", {
-    style: "currency",
-    currency: "ARS",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
 export default function Home() {
-  const [category, setCategory] = useState("Todos");
-  const [cart, setCart] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const filtered = useMemo(
-    () => category === "Todos" ? products : products.filter((product) => product.category === category),
-    [category],
-  );
+  const [modalOpen, setModalOpen] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
 
   const goTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     setMenuOpen(false);
   };
 
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setStatus("sending");
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error("No se pudo guardar");
+      setStatus("success");
+      form.reset();
+    } catch {
+      setStatus("error");
+    }
+  };
+
   return (
     <main>
-      <div className="announcement">
-        <span>✦ Envíos a todo el país</span>
-        <span className="announcement-center">3 cuotas sin interés en productos seleccionados</span>
-        <span>Compra 100% segura</span>
-      </div>
-
-      <header className="header">
-        <button className="brand" onClick={() => goTo("inicio")} aria-label="Volver al inicio">
-          <span className="brand-mark">N</span>
-          <span>Nómada<span className="brand-dot">.</span></span>
+      <header className="site-header">
+        <button className="logo-button" onClick={() => goTo("inicio")} aria-label="JCB Development - Inicio">
+          <span className="logo-crop"><img src="/jcb-development.png" alt="JCB Development" /></span>
         </button>
-        <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          <button onClick={() => goTo("productos")}>Productos</button>
-          <button onClick={() => goTo("categorias")}>Categorías</button>
+        <nav className={menuOpen ? "main-nav open" : "main-nav"}>
+          <button className="active" onClick={() => goTo("inicio")}>Inicio</button>
           <button onClick={() => goTo("nosotros")}>Nosotros</button>
-          <button onClick={() => goTo("faq")}>Preguntas frecuentes</button>
+          <button onClick={() => goTo("servicios")}>Servicios</button>
+          <button onClick={() => goTo("soluciones")}>Soluciones</button>
+          <button onClick={() => goTo("industrias")}>Industrias</button>
+          <button onClick={() => goTo("contacto")}>Contacto</button>
         </nav>
-        <div className="header-actions">
-          <button className="icon-button" aria-label="Buscar">⌕</button>
-          <button className="cart-button" aria-label={`Carrito con ${cart} productos`}>
-            ♧ <span>{cart}</span>
-          </button>
-          <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Abrir menú">☰</button>
-        </div>
+        <button className="quote-header" onClick={() => setModalOpen(true)}><span>✧</span> Cotizar ahora <b>→</b></button>
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Abrir menú">☰</button>
       </header>
 
       <section className="hero" id="inicio">
-        <div className="hero-copy">
-          <p className="eyebrow">Productos del mundo, cerca tuyo</p>
-          <h1>Descubrí eso que<br />todavía no sabías<br />que necesitabas.</h1>
-          <p className="hero-text">
-            Seleccionamos productos originales, funcionales y con diseño.
-            Importados especialmente para vos.
-          </p>
+        <div className="hero-overlay" />
+        <div className="hero-content">
+          <p className="kicker">Comercio internacional sin límites</p>
+          <h1>Conectamos mercados,<br /><strong>impulsamos negocios.</strong></h1>
+          <p className="hero-lead">Soluciones integrales de importación para que tu empresa llegue más lejos.</p>
           <div className="hero-actions">
-            <button className="primary-button" onClick={() => goTo("productos")}>Ver productos <span>→</span></button>
-            <button className="text-button" onClick={() => goTo("nosotros")}>Conocé nuestra historia ↗</button>
-          </div>
-          <div className="hero-proof">
-            <div className="avatars"><span>MA</span><span>JP</span><span>LC</span></div>
-            <div><strong>+2.500 clientes felices</strong><small>★ 4.9 en opiniones verificadas</small></div>
+            <button className="primary-btn" onClick={() => goTo("servicios")}><span>◇</span> Nuestros servicios</button>
+            <button className="secondary-btn" onClick={() => setModalOpen(true)}><span>⌁</span> Cotizar ahora</button>
           </div>
         </div>
-        <div className="hero-visual">
-          <div className="orb orb-one" />
-          <div className="orb orb-two" />
-          <div className="product-stage">
-            <span className="stage-label">NUEVO INGRESO</span>
-            <div className="headphones">
-              <span className="headband" />
-              <span className="ear left" />
-              <span className="ear right" />
-            </div>
-            <div className="stage-info">
-              <div><small>SONIDO SIN LÍMITES</small><strong>Pulse Pro</strong></div>
-              <button onClick={() => setCart(cart + 1)}>+</button>
-            </div>
-          </div>
-          <div className="floating-note note-one"><span>✓</span><div><strong>Calidad verificada</strong><small>Probamos cada producto</small></div></div>
-          <div className="floating-note note-two"><span>⚡</span><div><strong>Entrega rápida</strong><small>Despachamos en 24/48 hs</small></div></div>
-        </div>
+        <div className="slider-dots"><i /><i className="active" /><i /></div>
       </section>
 
-      <section className="trust-strip">
-        <article><span>▱</span><div><strong>Envíos a todo el país</strong><small>Seguimiento online</small></div></article>
-        <article><span>♢</span><div><strong>Productos originales</strong><small>Calidad garantizada</small></div></article>
-        <article><span>↺</span><div><strong>Cambios simples</strong><small>Hasta 30 días</small></div></article>
-        <article><span>▣</span><div><strong>Pagá como quieras</strong><small>Tarjetas y transferencia</small></div></article>
-      </section>
-
-      <section className="section categories-section" id="categorias">
-        <div className="section-heading">
-          <div><p className="eyebrow">Explorá por categoría</p><h2>Encontrá tu próximo favorito.</h2></div>
-          <button className="text-button" onClick={() => { setCategory("Todos"); goTo("productos"); }}>Ver todo el catálogo →</button>
-        </div>
-        <div className="category-grid">
-          {categories.map((item) => (
-            <button key={item.name} className="category-card" onClick={() => { setCategory(item.name); goTo("productos"); }}>
-              <span className="category-icon">{item.icon}</span>
-              <strong>{item.name}</strong>
-              <small>{item.text}</small>
-              <i>→</i>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="section products-section" id="productos">
-        <div className="section-heading product-heading">
-          <div><p className="eyebrow">Elegidos para vos</p><h2>Productos destacados.</h2></div>
-          <div className="filters">
-            {["Todos", "Tecnología", "Hogar", "Accesorios", "Lifestyle"].map((item) => (
-              <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>
-            ))}
-          </div>
-        </div>
-        <div className="product-grid">
-          {filtered.map((product) => (
-            <article className="product-card" key={product.name}>
-              <div className={`product-image ${product.color}`}>
-                <span className="product-badge">{product.badge}</span>
-                <button className="heart" aria-label={`Agregar ${product.name} a favoritos`}>♡</button>
-                <span className="product-icon">{product.icon}</span>
-                <button className="quick-add" onClick={() => setCart(cart + 1)}>Agregar al carrito</button>
+      <section className="services" id="servicios">
+        <div className="service-grid">
+          {services.map((service) => (
+            <article className="service-card" key={service.title}>
+              <span className="service-icon">{service.icon}</span>
+              <div>
+                <h3>{service.title.split("\n").map((line) => <span key={line}>{line}</span>)}</h3>
+                <p>{service.text}</p>
+                <button onClick={() => goTo("soluciones")}>Ver más <span>→</span></button>
               </div>
-              <small>{product.category}</small>
-              <h3>{product.name}</h3>
-              <div className="price"><strong>{money(product.price)}</strong><del>{money(product.old)}</del></div>
-              <p>3 cuotas sin interés</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="story" id="nosotros">
-        <div className="story-art">
-          <span className="stamp">DESDE<br /><strong>2021</strong></span>
-          <div className="box box-one">NÓMADA</div>
-          <div className="box box-two">FROM<br />EVERYWHERE</div>
-          <div className="route">ARG · USA · CHINA · EUROPA</div>
-        </div>
-        <div className="story-copy">
-          <p className="eyebrow">Nuestra historia</p>
-          <h2>Traemos el mundo<br />un poco más cerca.</h2>
-          <p>Nacimos de una obsesión: encontrar productos distintos, útiles y bien diseñados. Recorremos tendencias globales para seleccionar sólo lo que realmente vale la pena.</p>
-          <p>Cada producto que llega a nuestra tienda fue elegido con intención, probado y respaldado por nuestro equipo.</p>
-          <div className="stats">
-            <div><strong>+120</strong><small>productos seleccionados</small></div>
-            <div><strong>8</strong><small>países de origen</small></div>
-            <div><strong>4.9</strong><small>calificación promedio</small></div>
-          </div>
-        </div>
+      <section className="stats">
+        <article><span className="stat-icon">◎</span><div><strong>+20</strong><small>Países conectados</small></div></article>
+        <article><span className="stat-icon">▥</span><div><strong>+500</strong><small>Operaciones realizadas</small></div></article>
+        <article><span className="stat-icon">♧</span><div><strong>+300</strong><small>Clientes satisfechos</small></div></article>
+        <article><span className="stat-icon">◉</span><div><strong>+10</strong><small>Años de experiencia</small></div></article>
       </section>
 
-      <section className="section faq" id="faq">
-        <div><p className="eyebrow">Antes de comprar</p><h2>Preguntas frecuentes.</h2><p>¿Te quedó alguna duda? Escribinos y te ayudamos a elegir.</p><a href="https://wa.me/5491100000000" target="_blank" rel="noreferrer" className="whatsapp">Hablar por WhatsApp ↗</a></div>
-        <div className="faq-list">
-          {[
-            ["¿Los productos tienen garantía?", "Sí. Todos nuestros productos cuentan con garantía por fallas de fabricación y soporte posventa."],
-            ["¿Cuánto tarda el envío?", "Despachamos dentro de las 24 a 48 horas hábiles. El plazo final depende de tu localidad."],
-            ["¿Qué medios de pago aceptan?", "Podés pagar con tarjetas, transferencia bancaria o las opciones disponibles en el checkout."],
-            ["¿Puedo cambiar un producto?", "Claro. Tenés hasta 30 días desde que recibís tu compra para solicitar un cambio."],
-          ].map(([question, answer], index) => (
-            <details key={question} open={index === 0}><summary>{question}<span>+</span></summary><p>{answer}</p></details>
+      <section className="intro" id="soluciones">
+        <p className="section-kicker">Soluciones a tu medida</p>
+        <h2>Comercio internacional, simple y eficiente</h2>
+        <p className="section-lead">En JCB Development brindamos soluciones personalizadas para cada etapa de tu operación de importación, asegurando eficiencia, transparencia y resultados.</p>
+        <div className="solution-grid">
+          {solutions.map((item) => (
+            <article key={item.number}>
+              <span>{item.number}</span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
           ))}
         </div>
       </section>
 
-      <section className="newsletter">
-        <div><p className="eyebrow">Club Nómada</p><h2>Enterate antes que nadie.</h2><p>Nuevos ingresos, descuentos y hallazgos del mundo directo en tu mail.</p></div>
-        <form onSubmit={(event) => event.preventDefault()}>
-          <input type="email" placeholder="Tu mejor email" aria-label="Correo electrónico" required />
-          <button type="submit">Quiero sumarme →</button>
-        </form>
+      <section className="about" id="nosotros">
+        <div className="about-visual">
+          <img src="/jb-mark.png" alt="Isotipo JB" />
+          <div className="purple-glow" />
+        </div>
+        <div className="about-copy">
+          <p className="section-kicker">Quiénes somos</p>
+          <h2>Tu socio estratégico<br />en cada operación.</h2>
+          <p>Somos especialistas en comercio exterior con una mirada simple: transformar procesos complejos en oportunidades concretas para nuestros clientes.</p>
+          <p>Nuestro equipo acompaña cada operación con experiencia, comunicación clara y una red internacional de socios confiables.</p>
+          <div className="about-points">
+            <span>✓ Atención personalizada</span>
+            <span>✓ Seguimiento en tiempo real</span>
+            <span>✓ Red global de proveedores</span>
+            <span>✓ Cumplimiento normativo</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="industries" id="industrias">
+        <p className="section-kicker">Experiencia que se adapta</p>
+        <h2>Soluciones para cada industria</h2>
+        <div className="industry-grid">
+          {[
+            ["⚙", "Industria y maquinaria"],
+            ["▦", "Tecnología y electrónica"],
+            ["⌂", "Construcción y hogar"],
+            ["✚", "Salud y equipamiento"],
+            ["♢", "Textil y accesorios"],
+            ["✦", "Consumo y retail"],
+          ].map(([icon, name]) => <article key={name}><span>{icon}</span><strong>{name}</strong></article>)}
+        </div>
+      </section>
+
+      <section className="cta" id="contacto">
+        <div>
+          <p className="section-kicker">Empecemos hoy</p>
+          <h2>¿Tenés un proyecto de importación?</h2>
+          <p>Contanos qué necesitás y nuestro equipo te prepara una propuesta a medida.</p>
+        </div>
+        <button onClick={() => setModalOpen(true)}>Solicitar cotización <span>→</span></button>
       </section>
 
       <footer>
-        <div className="footer-main">
-          <div className="footer-brand"><div className="brand"><span className="brand-mark">N</span><span>Nómada<span className="brand-dot">.</span></span></div><p>Productos del mundo,<br />seleccionados para vos.</p><div className="socials"><a href="#">ig</a><a href="#">tk</a><a href="#">f</a></div></div>
-          <div><strong>Tienda</strong><a href="#productos">Todos los productos</a><a href="#productos">Nuevos ingresos</a><a href="#productos">Más vendidos</a><a href="#productos">Ofertas</a></div>
-          <div><strong>Ayuda</strong><a href="#faq">Preguntas frecuentes</a><a href="#faq">Envíos</a><a href="#faq">Cambios y devoluciones</a><a href="#faq">Garantía</a></div>
-          <div><strong>Nosotros</strong><a href="#nosotros">Nuestra historia</a><a href="#">Contacto</a><a href="#">Mayoristas</a></div>
-        </div>
-        <div className="footer-bottom"><span>© 2026 Nómada. Todos los derechos reservados.</span><span>Defensa del consumidor · Términos y privacidad</span></div>
+        <div className="footer-logo"><span className="logo-crop"><img src="/jcb-development.png" alt="JCB Development" /></span><p>Conectamos mercados.<br />Impulsamos negocios.</p></div>
+        <div><strong>Navegación</strong><a href="#nosotros">Nosotros</a><a href="#servicios">Servicios</a><a href="#soluciones">Soluciones</a><a href="#industrias">Industrias</a></div>
+        <div><strong>Contacto</strong><a href="mailto:contacto@jcbdevelopment.com">contacto@jcbdevelopment.com</a><span>Buenos Aires, Argentina</span><span>Lun a Vie · 9 a 18 h</span></div>
+        <div><strong>Seguinos</strong><a href="#">LinkedIn</a><a href="#">Instagram</a><a href="#">WhatsApp</a></div>
+        <div className="footer-bottom"><span>© 2026 JCB Development. Todos los derechos reservados.</span><span>Privacidad · Términos</span></div>
       </footer>
+
+      {modalOpen && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setModalOpen(false)}>
+          <div className="quote-modal" role="dialog" aria-modal="true" aria-labelledby="quote-title">
+            <button className="close-modal" onClick={() => setModalOpen(false)} aria-label="Cerrar">×</button>
+            <p className="section-kicker">Cotización personalizada</p>
+            <h2 id="quote-title">Hablemos de tu proyecto</h2>
+            <p>Completá tus datos y te contactamos para analizar la operación.</p>
+            <form onSubmit={submit}>
+              <label>Nombre y apellido<input name="name" required placeholder="Tu nombre" /></label>
+              <label>Empresa<input name="company" placeholder="Nombre de la empresa" /></label>
+              <div className="form-row">
+                <label>Email<input name="email" type="email" required placeholder="nombre@empresa.com" /></label>
+                <label>Teléfono<input name="phone" required placeholder="+54 9..." /></label>
+              </div>
+              <label>¿Qué necesitás importar?<textarea name="message" required placeholder="Producto, cantidad, país de origen..." rows={4} /></label>
+              <button className="submit-btn" type="submit" disabled={status === "sending"}>
+                {status === "sending" ? "Enviando..." : "Enviar consulta →"}
+              </button>
+              {status === "success" && <p className="form-status success">¡Gracias! Recibimos tu consulta correctamente.</p>}
+              {status === "error" && <p className="form-status error">No pudimos enviar la consulta. Revisá la configuración de Supabase.</p>}
+            </form>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
