@@ -44,10 +44,12 @@ export default function Home() {
           <span className="logo-crop"><img src="/jcb-development.png" alt="JCB Development" /></span>
         </button>
         <nav className={menuOpen ? "main-nav open" : "main-nav"}>
-          {[
-            ["Inicio", "inicio"], ["Nosotros", "nosotros"], ["Servicios", "servicios"],
-            ["Soluciones", "nosotros"], ["Industrias", "servicios"], ["Contacto", "contacto"],
-          ].map(([label,id], index) => <button key={label} className={index === 0 ? "active" : ""} onClick={() => goTo(id)}>{label}</button>)}
+          <button className="active" onClick={() => goTo("inicio")}>Inicio</button>
+          <a href="/nosotros">Nosotros</a>
+          <a href="/servicios">Servicios</a>
+          <a href="/soluciones">Soluciones</a>
+          <a href="/soluciones#industrias">Industrias</a>
+          <button onClick={() => goTo("contacto")}>Contacto</button>
         </nav>
         <button className="outline-quote" onClick={() => setModalOpen(true)}>Cotizar ahora <span>→</span></button>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Abrir menú">☰</button>
@@ -60,7 +62,7 @@ export default function Home() {
           <h1>Conectamos<br />mercados.<br /><strong>Impulsamos<br />negocios.</strong></h1>
           <p className="hero-text">Soluciones integrales de importación para que tu empresa llegue más lejos, de forma eficiente, segura y rentable.</p>
           <div className="hero-actions">
-            <button className="primary" onClick={() => goTo("servicios")}><span>◇</span> Nuestros servicios <b>→</b></button>
+            <button className="primary" onClick={() => { window.location.href = "/servicios"; }}><span>◇</span> Nuestros servicios <b>→</b></button>
             <button className="outline" onClick={() => setModalOpen(true)}><span>⌁</span> Cotizar ahora <b>→</b></button>
           </div>
         </div>
@@ -84,7 +86,7 @@ export default function Home() {
               <i>{icon}</i>
               <h3>{title.split("\n").map((line) => <span key={line}>{line}</span>)}</h3>
               <p>{text}</p>
-              <button onClick={() => goTo("nosotros")}>Ver más <span>→</span></button>
+              <button onClick={() => { window.location.href = "/servicios"; }}>Ver más <span>→</span></button>
             </article>
           ))}
         </div>
@@ -101,7 +103,7 @@ export default function Home() {
             <li>Procesos eficientes y transparentes</li>
             <li>Compromiso con la calidad y el cumplimiento</li>
           </ul>
-          <button className="outline" onClick={() => goTo("contacto")}>Conocé más sobre nosotros <span>→</span></button>
+          <button className="outline" onClick={() => { window.location.href = "/nosotros"; }}>Conocé más sobre nosotros <span>→</span></button>
         </div>
         <div className="world-network" aria-label="Red internacional de operaciones">
           <div className="globe-grid" />
